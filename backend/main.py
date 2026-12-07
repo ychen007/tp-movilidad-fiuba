@@ -25,7 +25,7 @@ app.add_middleware(
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://fiuba_user:fiuba_password@db:5432/movilidad_db"
+    "postgresql://fiuba_user:fiuba_password@localhost:5432/movilidad_fiuba"
 )
 
 
