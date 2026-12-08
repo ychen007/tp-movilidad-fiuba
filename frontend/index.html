@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Movilidad FIUBA - Ingreso</title>
+</head>
+<body>
+    <nav>
+        <div><strong>Movilidad Universitaria FIUBA</strong></div>
+        <div>Solo estudiantes @fi.uba.ar</div>
+    </nav>
+    <div class="container">
+        <div class="grid-2">
+            <div class="card">
+                <h2>Iniciar Sesión</h2>
+                <form id="form-login">
+                    <label>Email institucional (@fi.uba.ar)</label>
+                    <input type="email" id="login-email" placeholder="usuario@fi.uba.ar" required>
+                    <label>Contraseña</label>
+                    <input type="password" id="login-password" required>
+                    <button type="submit">Ingresar</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>Registrarse</h2>
+                <form id="form-registro">
+                    <label>Nombre</label>
+                    <input type="text" id="reg-nombre" required>
+                    <label>Apellido</label>
+                    <input type="text" id="reg-apellido" required>
+                    <label>Email (@fi.uba.ar)</label>
+                    <input type="email" id="reg-email" placeholder="nombre@fi.uba.ar" required>
+                    <label>Contraseña</label>
+                    <input type="password" id="reg-password" required>
+                    <label>Teléfono / WhatsApp</label>
+                    <input type="text" id="reg-telefono" required>
+                    <label>Padrón</label>
+                    <input type="text" id="reg-padron" required>
+                    <label>Rol principal</label>
+                    <select id="reg-rol">
+                        <option value="pasajero">Pasajero</option>
+                        <option value="conductor">Conductor</option>
+                    </select>
+                    <button type="submit" class="btn-success">Crear cuenta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
