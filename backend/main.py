@@ -79,6 +79,24 @@ class UsuarioUpdate(BaseModel):
     telefono: str
     rol_preferido: str
 
+class VehiculoCreate(BaseModel):
+    conductor_id: int
+    patente: str
+    marca: str
+    modelo: str
+    color: str
+    anio: int
+    capacidad_pasajeros: int
+
+class VehiculoUpdate(BaseModel):
+    patente: str
+    marca: str
+    modelo: str
+    color: str
+    anio: int
+    capacidad_pasajeros: int
+
+
 
 @app.post("/api/usuarios/registro", status_code=201, tags=["Usuarios"])
 def registrar_usuario(data: UsuarioRegistro):
@@ -193,6 +211,99 @@ def eliminar_usuario(id: int):
             raise HTTPException(status_code=404, detail="Usuario no encontrado")
         conn.commit()
         return {"mensaje": "Usuario eliminado"}
+    finally:
+        cur.close()
+        conn.close()
+
+@app.get("/api/vehiculos", tags=["Vehículos"])
+def listar_vehiculos(conductor_id: Optional[int] = None):
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        if conductor_id:
+            cur.execute("SELECT * FROM vehiculos WHERE conductor_id = %s ORDER BY id DESC;", (conductor_id,))
+        else:
+            cur.execute("SELECT * FROM vehiculos ORDER BY id DESC;")
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+
+@app.post("/api/vehiculos", status_code=201, tags=["Vehículos"])
+def crear_vehiculo(data: VehiculoCreate):
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            INSERT INTO vehiculos (conductor_id, patente, marca, modelo, color, anio, capacidad_pasajeros)
+            VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *;
+        """, (
+            data.conductor_id,
+            data.patente.upper().strip(),
+            data.marca.strip(),
+            data.modelo.strip(),
+            data.color.strip(),
+            data.anio,
+            data.capacidad_pasajeros
+        ))
+        nuevo = cur.fetchone()
+        conn.commit()
+        return nuevo
+    except psycopg2.errors.UniqueViolation:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail="Ya existe un vehículo registrado con esa patente")
+    except psycopg2.errors.ForeignKeyViolation:
+        conn.rollback()
+        raise HTTPException(status_code=404, detail="El conductor indicado no existe")
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+    finally:
+        cur.close()
+        conn.close()
+
+
+@app.put("/api/vehiculos/{id}", tags=["Vehículos"])
+def actualizar_vehiculo(id: int, data: VehiculoUpdate):
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            UPDATE vehiculos SET patente=%s, marca=%s, modelo=%s, color=%s, anio=%s, capacidad_pasajeros=%s
+            WHERE id=%s RETURNING *;
+        """, (
+            data.patente.upper().strip(),
+            data.marca.strip(),
+            data.modelo.strip(),
+            data.color.strip(),
+            data.anio,
+            data.capacidad_pasajeros,
+            id
+        ))
+        actualizado = cur.fetchone()
+        if not actualizado:
+            raise HTTPException(status_code=404, detail="Vehículo no encontrado")
+        conn.commit()
+        return actualizado
+    except psycopg2.errors.UniqueViolation:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail="Esa patente ya pertenece a otro vehículo")
+    finally:
+        cur.close()
+        conn.close()
+
+
+@app.delete("/api/vehiculos/{id}", tags=["Vehículos"])
+def eliminar_vehiculo(id: int):
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("DELETE FROM vehiculos WHERE id = %s RETURNING id;", (id,))
+        if not cur.fetchone():
+            raise HTTPException(status_code=404, detail="Vehículo no encontrado")
+        conn.commit()
+        return {"mensaje": "Vehículo eliminado"}
     finally:
         cur.close()
         conn.close()
