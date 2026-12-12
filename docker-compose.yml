@@ -18,7 +18,7 @@ services:
     environment:
       DATABASE_URL: postgresql://fiuba_user:fiuba_password@db:5432/movilidad_fiuba
     ports:
-      - "8000:8000"
+      - "5000:5000"
     depends_on:
       - db
 
