@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Viajes - Movilidad FIUBA</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <nav>
+        <div><strong>MOVILIDAD FIUBA</strong></div>
+        <div>
+            <a href="explorar.html">Explorar Viajes</a>
+            <a href="mis-viajes.html">Mis Viajes (Conductor)</a>
+            <a href="perfil.html">Mi Perfil y Autos</a>
+            <a href="#" onclick="cerrarSesion()">Salir</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="grid-2">
+            <div class="card">
+                <h2>Publicar Nuevo Viaje</h2>
+                <form id="form-crear-viaje">
+                    <label>Seleccionar Vehículo (cargalo primero en Mi Perfil)</label>
+                    <select id="viaje-vehiculo" required></select>
+                    <label>Zona / Calle de salida</label>
+                    <input type="text" id="viaje-origen" placeholder="Ej: Av. Rivadavia y Acoyte" required>
+                    <label>Hacé clic en el mapa para marcar tu punto de salida:</label>
+                    <div id="mapa-crear" style="height:220px; margin-bottom:12px;"></div>
+                    <input type="hidden" id="viaje-lat" value="-34.6180">
+                    <input type="hidden" id="viaje-lng" value="-58.4360">
+                    <label>Fecha y hora de llegada a FIUBA</label>
+                    <input type="datetime-local" id="viaje-fecha" required>
+                    <label>Asientos disponibles</label>
+                    <input type="number" id="viaje-asientos" min="1" max="6" value="3" required>
+                    <label>Precio por pasajero ($)</label>
+                    <input type="number" id="viaje-precio" min="0" value="1500" required>
+                    <button type="submit" class="btn-success">Publicar Viaje</button>
+                </form>
+            </div>
+            <div>
+                <h2>Mis Viajes Publicados y Solicitudes</h2>
+                <div id="mis-viajes-lista">Cargando...</div>
+            </div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/mis-viajes.js"></script>
+</body>
+</html>
