@@ -96,6 +96,22 @@ class VehiculoUpdate(BaseModel):
     anio: int
     capacidad_pasajeros: int
 
+class ViajeCreate(BaseModel):
+    conductor_id: int
+    vehiculo_id: int
+    origen_descripcion: str
+    origen_lat: float
+    origen_lng: float
+    fecha_hora_llegada: str
+    asientos_disponibles: int
+    precio_por_pasajero: float
+
+class ViajeUpdate(BaseModel):
+    origen_descripcion: str
+    fecha_hora_llegada: str
+    asientos_disponibles: int
+    precio_por_pasajero: float
+
 
 
 @app.post("/api/usuarios/registro", status_code=201, tags=["Usuarios"])
@@ -307,3 +323,71 @@ def eliminar_vehiculo(id: int):
     finally:
         cur.close()
         conn.close()
+
+@app.get("/api/viajes")
+def listar_viajes(conductor_id: Optional[int] = None):
+    conn = get_db()
+    cur = conn.cursor()
+    query = """
+        SELECT v.*, u.nombre || ' ' || u.apellido AS conductor_nombre, u.telefono AS conductor_telefono,
+               veh.marca || ' ' || veh.modelo || ' (' || veh.color || ') - ' || veh.patente AS vehiculo_texto
+        FROM viajes v
+        JOIN usuarios u ON v.conductor_id = u.id
+        JOIN vehiculos veh ON v.vehiculo_id = veh.id
+    """
+    if conductor_id:
+        cur.execute(query + " WHERE v.conductor_id = %s ORDER BY v.fecha_hora_llegada ASC;", (conductor_id,))
+    else:
+        cur.execute(query + " ORDER BY v.fecha_hora_llegada ASC;")
+    res = cur.fetchall()
+    for r in res:
+        r["fecha_hora_llegada"] = r["fecha_hora_llegada"].isoformat()
+        r["origen_lat"] = float(r["origen_lat"])
+        r["origen_lng"] = float(r["origen_lng"])
+        r["precio_por_pasajero"] = float(r["precio_por_pasajero"])
+    cur.close()
+    conn.close()
+    return res
+
+@app.post("/api/viajes", status_code=201)
+def crear_viaje(data: ViajeCreate):
+    try:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO viajes (conductor_id, vehiculo_id, origen_descripcion, origen_lat, origen_lng,
+                                fecha_hora_llegada, asientos_disponibles, precio_por_pasajero)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id;
+        """, (data.conductor_id, data.vehiculo_id, data.origen_descripcion, data.origen_lat,
+              data.origen_lng, data.fecha_hora_llegada, data.asientos_disponibles, data.precio_por_pasajero))
+        nuevo_id = cur.fetchone()["id"]
+        conn.commit()
+        cur.close()
+        conn.close()
+        return {"id": nuevo_id, "mensaje": "Viaje publicado"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.put("/api/viajes/{id}")
+def actualizar_viaje(id: int, data: ViajeUpdate):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        UPDATE viajes SET origen_descripcion=%s, fecha_hora_llegada=%s,
+                          asientos_disponibles=%s, precio_por_pasajero=%s
+        WHERE id=%s RETURNING id;
+    """, (data.origen_descripcion, data.fecha_hora_llegada, data.asientos_disponibles, data.precio_por_pasajero, id))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return {"mensaje": "Viaje actualizado"}
+
+@app.delete("/api/viajes/{id}")
+def eliminar_viaje(id: int):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM viajes WHERE id = %s;", (id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return {"mensaje": "Viaje eliminado"}
