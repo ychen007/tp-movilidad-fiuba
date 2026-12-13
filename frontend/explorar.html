@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Explorar Viajes - Movilidad FIUBA</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <nav>
+        <div><strong>Movilidad FIUBA</strong></div>
+        <div>
+            <a href="explorar.html">Explorar Viajes</a>
+            <a href="mis-viajes.html">Mis Viajes (Conductor)</a>
+            <a href="perfil.html">Mi Perfil y Autos</a>
+            <a href="#" onclick="cerrarSesion()">Salir</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>Viajes disponibles hacia FIUBA (Paseo Colón 850)</h1>
+        <div class="grid-2">
+            <div>
+                <div id="lista-viajes">Cargando viajes...</div>
+            </div>
+            <div>
+                <div class="card">
+                    <h3>Ruta en el mapa</h3>
+                    <p><small>Seleccioná un viaje para ver su recorrido hacia Paseo Colón.</small></p>
+                    <div id="mapa"></div>
+                </div>
+                <div class="card" id="panel-solicitud" style="display:none;">
+                    <h3>Pedir asiento en viaje #<span id="sol-viaje-id"></span></h3>
+                    <form id="form-solicitud">
+                        <label>Punto de encuentro (calle/esquina)</label>
+                        <input type="text" id="sol-punto" placeholder="Ej: Av. Cabildo y Monroe" required>
+                        <label>Mensaje para el conductor</label>
+                        <input type="text" id="sol-mensaje" placeholder="Ej: Llego 5 minutos antes">
+                        <button type="submit" class="btn-success">Enviar Solicitud</button>
+                        <button type="button" class="btn-secondary" onclick="cancelarPanel()">Cancelar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/explorar.js"></script>
+</body>
+</html>
