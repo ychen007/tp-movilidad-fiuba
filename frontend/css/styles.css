@@ -18,10 +18,3 @@ button.btn-secondary { background-color: #7f8c8d; }
 .badge-pendiente { background: #f39c12; color: white; }
 .badge-aceptada { background: #27ae60; color: white; }
 .badge-rechazada { background: #c0392b; color: white; }
-
-@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
-.badge { padding: 3px 8px; border-radius: 12px; font-size: 0.78em; font-weight: 600; text-transform: uppercase; color: white; margin-left: 6px; }
-.badge-pendiente { background-color: #f39c12; }
-.badge-aceptada { background-color: #27ae60; }
-.badge-rechazada { background-color: #c0392b; }
