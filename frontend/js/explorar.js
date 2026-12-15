@@ -10,8 +10,12 @@ L.marker(FIUBA_PC).addTo(mapa).bindPopup("<b>FIUBA - Paseo Colón 850</b>").open
 
 let capaRuta = null;
 let viajeSeleccionado = null;
+let viajesCargados = [];
 
-function mostrarRuta(viaje) {
+function mostrarRutaPorId(id) {
+    const viaje = viajesCargados.find(v => v.id === id);
+    if (!viaje) return;
+
     if (capaRuta) mapa.removeLayer(capaRuta);
     const origen = [viaje.origen_lat, viaje.origen_lng];
     const marker = L.marker(origen).bindPopup(`Salida: ${viaje.origen_descripcion}`);
@@ -20,11 +24,14 @@ function mostrarRuta(viaje) {
     mapa.fitBounds(linea.getBounds(), { padding: [30, 30] });
 }
 
-function abrirSolicitud(viaje) {
+function abrirSolicitudPorId(id) {
+    const viaje = viajesCargados.find(v => v.id === id);
+    if (!viaje) return;
+
     viajeSeleccionado = viaje;
     document.getElementById("sol-viaje-id").textContent = viaje.id;
     document.getElementById("panel-solicitud").style.display = "block";
-    mostrarRuta(viaje);
+    mostrarRutaPorId(id);
 }
 
 function cancelarPanel() {
@@ -33,11 +40,27 @@ function cancelarPanel() {
 
 async function cargarViajes() {
     const res = await fetch(`${API_URL}/viajes`);
-    const viajes = await res.json();
+    viajesCargados = await res.json();
     const contenedor = document.getElementById("lista-viajes");
     contenedor.innerHTML = "";
 
-    viajes.forEach(v => {
+    if (!viajesCargados.length) {
+        contenedor.innerHTML = "<div class='card'><p>No hay viajes disponibles por el momento.</p></div>";
+        return;
+    }
+
+    viajesCargados.forEach(v => {
+        const esPropio = v.conductor_id === usuario.id;
+        let botonAccion = "";
+
+        if (esPropio) {
+            botonAccion = `<small style="margin-left:8px; color:#555;"><em>(Tu viaje publicado)</em></small>`;
+        } else if (v.asientos_disponibles > 0) {
+            botonAccion = `<button class="btn-success" onclick="abrirSolicitudPorId(${v.id})">Pedir Lugar</button>`;
+        } else {
+            botonAccion = `<button disabled>Sin asientos</button>`;
+        }
+
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -45,8 +68,8 @@ async function cargarViajes() {
             <p><strong>Conductor:</strong> ${v.conductor_nombre} | <strong>Auto:</strong> ${v.vehiculo_texto}</p>
             <p><strong>Llegada:</strong> ${new Date(v.fecha_hora_llegada).toLocaleString()} | <strong>Precio:</strong> $${v.precio_por_pasajero}</p>
             <p><strong>Asientos libres:</strong> ${v.asientos_disponibles}</p>
-            <button onclick='mostrarRuta(${JSON.stringify(v)})'>Ver en Mapa</button>
-            ${v.asientos_disponibles > 0 ? `<button class="btn-success" onclick='abrirSolicitud(${JSON.stringify(v)})'>Pedir Lugar</button>` : ""}
+            <button onclick="mostrarRutaPorId(${v.id})">Ver en Mapa</button>
+            ${botonAccion}
         `;
         contenedor.appendChild(card);
     });
@@ -70,7 +93,9 @@ document.getElementById("form-solicitud").addEventListener("submit", async (e) =
     });
     if (res.ok) {
         alert("¡Solicitud enviada al conductor!");
+        e.target.reset();
         cancelarPanel();
+        cargarViajes();
     } else {
         alert("Error al enviar solicitud");
     }

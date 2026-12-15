@@ -3,6 +3,8 @@ const mapaCrear = L.map("mapa-crear").setView([-34.6037, -58.3816], 11);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(mapaCrear);
 
 let marcadorSalida = L.marker([-34.6180, -58.4360]).addTo(mapaCrear);
+let viajesConductor = [];
+
 mapaCrear.on("click", (e) => {
     marcadorSalida.setLatLng(e.latlng);
     document.getElementById("viaje-lat").value = e.latlng.lat.toFixed(6);
@@ -45,13 +47,14 @@ document.getElementById("form-crear-viaje").addEventListener("submit", async (e)
 
 async function cargarMisViajes() {
     const res = await fetch(`${API_URL}/viajes?conductor_id=${usuario.id}`);
-    const viajes = await res.json();
+    viajesConductor = await res.json();
     const cont = document.getElementById("mis-viajes-lista");
     cont.innerHTML = "";
 
-    for (const v of viajes) {
+    for (const v of viajesConductor) {
         const resSol = await fetch(`${API_URL}/solicitudes?viaje_id=${v.id}`);
         const solicitudes = await resSol.json();
+        const hayCupo = v.asientos_disponibles > 0;
 
         const htmlSolicitudes = solicitudes.map(s => `
             <div style="border-top:1px solid #eee; padding-top:8px; margin-top:8px;">
@@ -59,7 +62,7 @@ async function cargarMisViajes() {
                 <span class="badge badge-${s.estado}">${s.estado}</span><br>
                 <small>"${s.mensaje_pasajero || ""}"</small><br>
                 ${s.estado === "pendiente" ? `
-                    <button class="btn-success" onclick="responderSolicitud(${s.id}, 'aceptada')">Aceptar</button>
+                    <button class="btn-success" ${!hayCupo ? "disabled title='No quedan asientos libres'" : ""} onclick="responderSolicitud(${s.id}, 'aceptada')">Aceptar</button>
                     <button class="btn-danger" onclick="responderSolicitud(${s.id}, 'rechazada')">Rechazar</button>
                 ` : ""}
             </div>
@@ -70,7 +73,7 @@ async function cargarMisViajes() {
         card.innerHTML = `
             <h3>${v.origen_descripcion}</h3>
             <p>Llegada: ${new Date(v.fecha_hora_llegada).toLocaleString()} | Asientos: ${v.asientos_disponibles} | $${v.precio_por_pasajero}</p>
-            <button onclick="editarViaje(${v.id}, '${v.origen_descripcion}', '${v.fecha_hora_llegada}', ${v.asientos_disponibles}, ${v.precio_por_pasajero})">Editar</button>
+            <button onclick="editarViaje(${v.id})">Editar</button>
             <button class="btn-danger" onclick="eliminarViaje(${v.id})">Eliminar Viaje</button>
             <h4>Solicitudes recibidas:</h4>
             ${htmlSolicitudes || "<p><small>Sin solicitudes aún.</small></p>"}
@@ -88,16 +91,20 @@ async function responderSolicitud(id, estado) {
     cargarMisViajes();
 }
 
-async function editarViaje(id, origen, fecha, asientos, precio) {
-    const nuevoPrecio = prompt("Nuevo precio por pasajero:", precio);
-    const nuevosAsientos = prompt("Nuevos asientos disponibles:", asientos);
+async function editarViaje(id) {
+    const v = viajesConductor.find(item => item.id === id);
+    if (!v) return;
+
+    const nuevoPrecio = prompt("Nuevo precio por pasajero:", v.precio_por_pasajero);
+    const nuevosAsientos = prompt("Nuevos asientos disponibles:", v.asientos_disponibles);
     if (nuevoPrecio === null || nuevosAsientos === null) return;
+
     await fetch(`${API_URL}/viajes/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-            origen_descripcion: origen,
-            fecha_hora_llegada: fecha,
+            origen_descripcion: v.origen_descripcion,
+            fecha_hora_llegada: v.fecha_hora_llegada,
             asientos_disponibles: parseInt(nuevosAsientos),
             precio_por_pasajero: parseFloat(nuevoPrecio)
         })
