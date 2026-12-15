@@ -14,3 +14,20 @@ El sistema sigue una arquitectura :
 Frontend: HTML, CSS, JavaScript 
 Backend: API REST desarrollada en Python
 Base de Datos: PostgreSQL con persistencia de datos mediante volúmenes de Docker
+
+## Instrucciones para Configurarlo y Levantarlo
+# Prerrequisitos
+.Tener instalado Docker y Docker Compose (o Docker Desktop en Windows / macOS).
+.Tener libres los puertos 5000 (Backend), 8080 (Frontend) y 5432 (PostgreSQL).
+
+# Pasos para Levantarlo
+Clonar el repositorio y entrar a la carpeta del proyecto:
+
+.git clone <URL_DEL_REPOSITORIO>
+.cd tp-movilidad-fiuba
+
+Construir las imágenes y levantar los contenedores en segundo plano:
+.docker-compose up -d --build
+
+##  Capturas de Pantalla del Funcionamiento
+![alt text](image-2.png)
