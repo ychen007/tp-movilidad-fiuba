@@ -30,4 +30,4 @@ Construir las imágenes y levantar los contenedores en segundo plano:
 .docker-compose up -d --build
 
 ##  Capturas de Pantalla del Funcionamiento
-![alt text](image-2.png)
+![alt text](![image-2.png](https://github.com/ychen007/tp-movilidad-fiuba/blob/cbd80d756be055410aad65242661ecd932d949bf/image.png))
